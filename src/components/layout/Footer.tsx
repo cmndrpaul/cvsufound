@@ -39,9 +39,15 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-brand-700">
-        <p className="mx-auto w-full max-w-6xl px-5 py-4 text-sm text-[#a9c9b0] sm:px-8">
-          &copy; {siteConfig.name}
-        </p>
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 px-5 py-4 text-sm text-[#a9c9b0] sm:px-8">
+          <p>&copy; {siteConfig.name}</p>
+          <p>
+            Built by{" "}
+            <a href="https://johnpaulgonzaga.vercel.app/" className="underline hover:text-white">
+              John Paul Gonzaga
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );
