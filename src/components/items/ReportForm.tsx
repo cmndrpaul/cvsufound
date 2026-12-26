@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Button, buttonPressClass } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Input";
+import { compressPhoto } from "@/lib/image";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import {
@@ -72,14 +73,20 @@ export function ReportForm({
     setServerError(null);
     const supabase = createClient();
 
-    // 1. Upload the photo (optional) into this user's own folder.
+    // 1. Convert the photo (optional) to WebP and upload it into this user's own folder.
     let photoPath: string | null = null;
     if (photo) {
-      const ext = photo.name.split(".").pop()?.toLowerCase() || "jpg";
-      photoPath = `${userId}/${crypto.randomUUID()}.${ext}`;
+      let compressed: Awaited<ReturnType<typeof compressPhoto>>;
+      try {
+        compressed = await compressPhoto(photo);
+      } catch {
+        setPhotoError("We couldn't read this photo. Please try a different one.");
+        return;
+      }
+      photoPath = `${userId}/${crypto.randomUUID()}.${compressed.ext}`;
       const { error: uploadError } = await supabase.storage
         .from("item-photos")
-        .upload(photoPath, photo, { contentType: photo.type });
+        .upload(photoPath, compressed.blob, { contentType: compressed.blob.type });
       if (uploadError) {
         setServerError(`Could not upload the photo: ${uploadError.message}`);
         return;
